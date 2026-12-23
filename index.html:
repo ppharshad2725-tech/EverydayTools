@@ -1,0 +1,217 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EverydayTools - Free Online Tools</title>
+<meta name="description" content="Free and simple everyday calculators. Calculate age, loan EMI and percentages online.">
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #101827;
+  color: #f8fafc;
+}
+header {
+  text-align: center;
+  padding: 45px 15px 30px;
+}
+header h1 { font-size: 34px; margin: 0 0 12px; }
+header p { color: #aab5c5; }
+main {
+  max-width: 900px;
+  margin: auto;
+  padding: 15px;
+}
+.tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 18px;
+}
+.card {
+  background: #1d293b;
+  padding: 24px;
+  border-radius: 16px;
+  border: 1px solid #344258;
+}
+.card h2 { margin-top: 0; font-size: 21px; }
+input {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 14px;
+  border: 1px solid #46546b;
+  border-radius: 8px;
+  background: #101827;
+  color: white;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 13px;
+  background: #38bdf8;
+  color: #082032;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover { background: #7dd3fc; }
+.result {
+  margin-top: 16px;
+  color: #67e8a5;
+  font-weight: bold;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+footer {
+  text-align: center;
+  padding: 35px 15px;
+  color: #94a3b8;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>EverydayTools</h1>
+  <p>Simple, free and useful tools for everyone.</p>
+</header>
+
+<main>
+<div class="tools">
+
+<section class="card">
+<h2>🎂 Age Calculator</h2>
+<label for="dob">Date of birth</label>
+<input type="date" id="dob">
+<button onclick="calculateAge()">Calculate Age</button>
+<div class="result" id="ageResult" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>💰 EMI Calculator</h2>
+<label for="loan">Loan amount (₹)</label>
+<input type="number" id="loan" placeholder="Example: 500000" min="0">
+<label for="rate">Annual interest rate (%)</label>
+<input type="number" id="rate" placeholder="Example: 9" min="0" step="any">
+<label for="months">Loan duration (months)</label>
+<input type="number" id="months" placeholder="Example: 60" min="1">
+<button onclick="calculateEMI()">Calculate EMI</button>
+<div class="result" id="emiResult" aria-live="polite"></div>
+</section>
+
+<section class="card">
+<h2>📊 Percentage Calculator</h2>
+<label for="percentage">Percentage (%)</label>
+<input type="number" id="percentage" placeholder="Example: 20" step="any">
+<label for="number">Number</label>
+<input type="number" id="number" placeholder="Example: 1000" step="any">
+<button onclick="calculatePercentage()">Calculate</button>
+<div class="result" id="percentageResult" aria-live="polite"></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+<p>EverydayTools © 2026</p>
+<p>Free tools. Open source. Built for everyone.</p>
+</footer>
+
+<script>
+const money = value => "₹" + value.toLocaleString("en-IN", {
+  maximumFractionDigits: 2
+});
+
+function calculateAge() {
+  const dob = document.getElementById("dob").value;
+  const result = document.getElementById("ageResult");
+
+  if (!dob) {
+    result.textContent = "Please select your date of birth.";
+    return;
+  }
+
+  const birth = new Date(dob + "T00:00:00");
+  const today = new Date();
+
+  if (birth > today) {
+    result.textContent = "Date of birth cannot be in the future.";
+    return;
+  }
+
+  let years = today.getFullYear() - birth.getFullYear();
+  let months = today.getMonth() - birth.getMonth();
+  let days = today.getDate() - birth.getDate();
+
+  if (days < 0) {
+    months--;
+    const previousMonth = new Date(
+      today.getFullYear(), today.getMonth(), 0
+    );
+    days += previousMonth.getDate();
+  }
+
+  if (months < 0) {
+    years--;
+    months += 12;
+  }
+
+  result.textContent =
+    `${years} years, ${months} months and ${days} days`;
+}
+
+function calculateEMI() {
+  const principal = Number(document.getElementById("loan").value);
+  const annualRate = Number(document.getElementById("rate").value);
+  const months = Number(document.getElementById("months").value);
+  const result = document.getElementById("emiResult");
+
+  if (!Number.isFinite(principal) || principal <= 0 ||
+      !Number.isFinite(annualRate) || annualRate < 0 ||
+      !Number.isInteger(months) || months <= 0) {
+    result.textContent = "Enter valid loan details.";
+    return;
+  }
+
+  const r = annualRate / 1200;
+  const emi = r === 0
+    ? principal / months
+    : principal * r * Math.pow(1 + r, months) /
+      (Math.pow(1 + r, months) - 1);
+
+  const total = emi * months;
+  const interest = total - principal;
+
+  result.innerHTML =
+    `Monthly EMI: ${money(emi)}<br>` +
+    `Total interest: ${money(interest)}<br>` +
+    `Total payment: ${money(total)}`;
+}
+
+function calculatePercentage() {
+  const percentage = Number(
+    document.getElementById("percentage").value
+  );
+  const number = Number(document.getElementById("number").value);
+  const result = document.getElementById("percentageResult");
+
+  if (!Number.isFinite(percentage) || !Number.isFinite(number) ||
+      document.getElementById("percentage").value === "" ||
+      document.getElementById("number").value === "") {
+    result.textContent = "Enter valid numbers.";
+    return;
+  }
+
+  const answer = percentage * number / 100;
+  result.textContent =
+    `${percentage}% of ${number} = ${answer.toLocaleString("en-IN")}`;
+}
+</script>
+
+</body>
+</html>
